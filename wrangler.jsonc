@@ -22,7 +22,7 @@
   "secrets": { "required": ["OWNER_PASSWORD"] },
   // The two ids are filled in by `npm run setup`.
   "d1_databases": [
-    { "binding": "DB", "database_name": "language-learner", "database_id": "local-d1", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "language-learner", "database_id": "b5c53c83-0a4c-4dc9-a765-f11ad4d31519", "migrations_dir": "migrations" }
   ],
-  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "local-kv" }]
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "c48983caf2a24477851d9732497b05c9" }]
 }
