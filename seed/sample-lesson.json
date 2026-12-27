@@ -1,0 +1,111 @@
+{
+  "title": "Sample: inversion and the Polish genitive",
+  "date": "2026-12-27",
+  "sections": [
+    {
+      "id": "en-inversion",
+      "language": "en",
+      "topic": "inversion",
+      "level": "C1",
+      "intro_markdown": "When a **negative or limiting adverbial** moves to the front of a sentence for emphasis, the subject and the auxiliary swap places, just as they do in a question.\n\n| Neutral | Emphatic |\n| --- | --- |\n| I have never seen such a mess. | **Never have I** seen such a mess. |\n| She not only sings, but also writes. | **Not only does she** sing, but she also writes. |\n| We had hardly sat down when the phone rang. | **Hardly had we** sat down **when** the phone rang. |\n| You must not open this door under any circumstances. | **Under no circumstances must you** open this door. |\n\n**Three things to watch**\n\n1. If there is no auxiliary, add *do*, *does* or *did*: *Rarely **does he complain**.*\n2. *Hardly* pairs with **when**, *no sooner* pairs with **than**.\n3. After *only when*, *only after* and *not until*, the inversion comes in the **main** clause: *Only when I got home **did I notice** the scratch.*",
+      "vocab": [
+        { "term": "to cut corners", "meaning": "to do something badly in order to save time or money", "example": "They cut corners on testing, and it showed.", "translation": "халтурити, економити на якості" },
+        { "term": "to bite the bullet", "meaning": "to accept something unpleasant and get on with it", "example": "I finally bit the bullet and rewrote the whole report.", "translation": "зціпити зуби й зробити" },
+        { "term": "a blessing in disguise", "meaning": "something that seems bad at first but turns out well", "example": "Losing that job was a blessing in disguise.", "translation": "не було б щастя, та нещастя допомогло" },
+        { "term": "to be on the fence", "meaning": "to be unable to decide", "example": "I'm still on the fence about moving abroad.", "translation": "вагатися" },
+        { "term": "to get the ball rolling", "meaning": "to make something start happening", "example": "Let's get the ball rolling with a quick call.", "translation": "зрушити справу з місця" },
+        { "term": "to go the extra mile", "meaning": "to make more effort than is expected", "example": "She always goes the extra mile for her students.", "translation": "докладати додаткових зусиль" },
+        { "term": "to miss the point", "meaning": "to fail to understand what matters most", "example": "You're missing the point: it's about trust, not money.", "translation": "не зрозуміти суті" },
+        { "term": "a long shot", "meaning": "an attempt that is unlikely to succeed", "example": "It's a long shot, but I'll apply anyway.", "translation": "малоймовірна спроба" }
+      ],
+      "exercises": [
+        {
+          "id": "en-inv-choice",
+          "type": "multiple_choice",
+          "instructions": "Choose the correct ending.",
+          "items": [
+            { "id": "en-inv-choice-1", "prompt": "No sooner had we left the house ___", "options": ["when it started to rain.", "than it started to rain.", "then it started to rain."], "expected": "than it started to rain." },
+            { "id": "en-inv-choice-2", "prompt": "Only after the meeting ___", "options": ["did I realise my mistake.", "I realised my mistake.", "I did realise my mistake."], "expected": "did I realise my mistake." }
+          ]
+        },
+        {
+          "id": "en-inv-rewrite",
+          "type": "rewrite",
+          "instructions": "Rewrite each sentence. Start with the words in brackets.",
+          "items": [
+            { "id": "en-inv-rewrite-1", "prompt": "I have rarely met such a patient teacher. **(Rarely)**", "expected": "Rarely have I met such a patient teacher." },
+            { "id": "en-inv-rewrite-2", "prompt": "He didn't just forget the date; he also blamed me. **(Not only)**", "hint": "There is no auxiliary in \"forgot\", so you need to add one.", "expected": "Not only did he forget the date, but he also blamed me." },
+            { "id": "en-inv-rewrite-3", "prompt": "You should not share this password under any circumstances. **(Under no circumstances)**", "expected": "Under no circumstances should you share this password." }
+          ]
+        },
+        {
+          "id": "en-idioms",
+          "type": "fill_blank",
+          "instructions": "Complete each idiom with one word.",
+          "items": [
+            { "id": "en-idioms-1", "prompt": "The deadline is close, but please don't cut ___.", "expected": "corners" },
+            { "id": "en-idioms-2", "prompt": "I know it's a long ___, but could you get me a ticket?", "expected": "shot" }
+          ]
+        },
+        {
+          "id": "en-writing",
+          "type": "writing",
+          "instructions": "Write 80 to 120 words.",
+          "items": [
+            { "id": "en-writing-1", "prompt": "Describe a decision that turned out to be a blessing in disguise. Use at least **two sentences with inversion** and **two idioms** from today." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pl-genitive",
+      "language": "pl",
+      "topic": "genitive",
+      "level": "A2",
+      "intro_markdown": "**Dopełniacz** (kogo? czego?) відповідає українському **родовому відмінку**. Добра новина: вживається він майже так само.\n\n**Коли вживаємо**\n\n- **заперечення**: *Mam czas* → *Nie mam czasu* (пор. «не маю часу»)\n- **відсутність**: *Nie ma mleka* (пор. «немає молока»)\n- **після прийменників** *bez, do, od, z, dla, u*: *do sklepu, bez cukru, dla brata*\n- **кількість**: *kilogram jabłek, dużo pracy*\n\n| Рід | Називний | Родовий | Закінчення | Українською |\n| --- | --- | --- | --- | --- |\n| чол. (істота) | brat | brat**a** | -a | брата |\n| чол. (неістота) | sklep | sklep**u** | -u або -a | магазину |\n| жін. | kawa | kaw**y** | -y | кави |\n| жін. (після k, g) | książka | książk**i** | -i | книжки |\n| серед. | mleko | mlek**a** | -a | молока |\n\n**Зверніть увагу:** в українській після «до» так само родовий, тому *do pracy* = «до роботи». Але «йти **в** магазин» польською теж буде з *do*: *idę **do** sklepu*.\n\n**Фальшиві друзі:** *sklep* — це «магазин», а не «склеп»; *owoce* — «фрукти», а не «овочі».",
+      "vocab": [
+        { "term": "sklep", "meaning": "магазин (не «склеп»!)", "example": "Idę do sklepu.", "translation": "Я йду в магазин." },
+        { "term": "owoce", "meaning": "фрукти (не «овочі»!)", "example": "Nie jem dużo owoców.", "translation": "Я не їм багато фруктів." },
+        { "term": "warzywa", "meaning": "овочі", "example": "Kupuję kilogram warzyw.", "translation": "Я купую кілограм овочів." },
+        { "term": "cukier", "meaning": "цукор", "example": "Piję kawę bez cukru.", "translation": "Я п'ю каву без цукру." },
+        { "term": "zakupy", "meaning": "покупки", "example": "Robię zakupy w sobotę.", "translation": "Я роблю покупки в суботу." },
+        { "term": "potrzebować", "meaning": "потребувати (+ родовий)", "example": "Potrzebuję pomocy.", "translation": "Мені потрібна допомога." },
+        { "term": "szukać", "meaning": "шукати (+ родовий)", "example": "Szukam klucza.", "translation": "Я шукаю ключ." },
+        { "term": "jeszcze", "meaning": "ще", "example": "Jeszcze nie ma chleba.", "translation": "Хліба ще немає." }
+      ],
+      "exercises": [
+        {
+          "id": "pl-gen-fill",
+          "type": "fill_blank",
+          "instructions": "Поставте слово в дужках у родовий відмінок.",
+          "items": [
+            { "id": "pl-gen-fill-1", "prompt": "Nie mam ___ (czas).", "expected": "czasu" },
+            { "id": "pl-gen-fill-2", "prompt": "Piję herbatę bez ___ (cukier).", "hint": "Голосний e випадає: cukier → cukr-", "expected": "cukru" },
+            { "id": "pl-gen-fill-3", "prompt": "To jest prezent dla ___ (siostra).", "expected": "siostry" },
+            { "id": "pl-gen-fill-4", "prompt": "W domu nie ma ___ (mleko).", "expected": "mleka" }
+          ]
+        },
+        {
+          "id": "pl-gen-translate",
+          "type": "translate",
+          "instructions": "Перекладіть польською.",
+          "items": [
+            { "id": "pl-gen-translate-1", "prompt": "Я йду в магазин.", "expected": "Idę do sklepu." },
+            { "id": "pl-gen-translate-2", "prompt": "У мого брата немає машини.", "expected": ["Mój brat nie ma samochodu.", "Mój brat nie ma auta."] }
+          ]
+        },
+        {
+          "id": "pl-dialogue",
+          "type": "dialogue_questions",
+          "instructions": "Прочитайте діалог і дайте відповіді польською.",
+          "context_markdown": "**Ola:** Cześć, Marek! Dokąd idziesz?\n\n**Marek:** Idę do sklepu. Nie mamy chleba ani mleka.\n\n**Ola:** Kupisz mi kilogram jabłek?\n\n**Marek:** Jasne. Potrzebujesz czegoś jeszcze?\n\n**Ola:** Nie, dziękuję. Mam dużo warzyw z ogrodu mojej babci.",
+          "items": [
+            { "id": "pl-dialogue-1", "prompt": "Dokąd idzie Marek?", "expected": "Marek idzie do sklepu." },
+            { "id": "pl-dialogue-2", "prompt": "Czego Marek nie ma w domu?", "expected": "Nie ma chleba ani mleka." },
+            { "id": "pl-dialogue-3", "prompt": "Skąd Ola ma warzywa?", "expected": "Z ogrodu babci." }
+          ]
+        }
+      ]
+    }
+  ]
+}

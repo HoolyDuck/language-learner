@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "language-learner",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  // global_fetch_strictly_public is required for Claude's preferred OAuth client type (CIMD).
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/*", "/authorize", "/oauth/*", "/login", "/logout", "/.well-known/*"]
+  },
+  "vars": {
+    // Used to decide which calendar day a lesson counts for in the streak.
+    "TIME_ZONE": "Europe/Warsaw"
+  },
+  // OWNER_PASSWORD is a secret: `wrangler secret put OWNER_PASSWORD`, or .dev.vars locally.
+  "secrets": { "required": ["OWNER_PASSWORD"] },
+  // The two ids are filled in by `npm run setup`.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "language-learner", "database_id": "local-d1", "migrations_dir": "migrations" }
+  ],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "local-kv" }]
+}
