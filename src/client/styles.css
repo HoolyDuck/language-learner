@@ -11,7 +11,9 @@
   --red: #b3261e;
   --red-wash: #fcebe9;
   --green: #1b6e45;
-  --amber: #875400;
+  --green-wash: #e7f3ec;
+  --amber: #7c4d00;
+  --amber-wash: #fbf1de;
   /* The whole app uses one typeface, three sizes and two weights (400 and 600). */
   --title: 24px;
   --text: 17px;
@@ -30,7 +32,9 @@
     --red: #ff9a90;
     --red-wash: #38211f;
     --green: #7fd3a4;
+    --green-wash: #1b2f28;
     --amber: #f0bd6a;
+    --amber-wash: #342b1c;
   }
 }
 
@@ -129,6 +133,7 @@ progress::-moz-progress-bar { background: var(--blue) }
 .exercise > h2 { margin: 20px 0 6px }
 .context { background: var(--bg); border-radius: 10px; padding: 14px; margin-top: 12px }
 .items { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 24px }
+.items:has(.correction) { gap: 36px }
 .item { display: flex; gap: 10px }
 .number { flex: none; min-width: 20px; color: var(--soft); font-weight: 600; line-height: 1.55; font-variant-numeric: tabular-nums }
 .item-body { flex: 1; min-width: 0 }
@@ -148,13 +153,15 @@ input[type="text"]:focus, textarea:focus { outline: 2px solid var(--blue); outli
 .choices input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--blue) }
 .choices input:focus-visible { outline: none }
 
-/* Grading */
-.given { margin: 0; padding: 4px 0; white-space: pre-wrap }
-.struck { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px }
-.correction { margin-top: 8px }
-.correction > * { margin: 0 0 6px }
+/* Grading: the learner's answer stays plain, all feedback sits in one tinted box below it */
+.given p { margin: 0; white-space: pre-wrap }
+.correction { margin-top: 12px; padding: 12px 14px; border-radius: 10px; display: grid; gap: 12px }
+.correction.yes { background: var(--green-wash) }
+.correction.partial { background: var(--amber-wash) }
+.correction.no { background: var(--red-wash) }
+.correction p.quiet { margin: 4px 0 0 }
 .pen .md { font-weight: 600; white-space: pre-line }
-.verdict { display: flex; align-items: center; gap: 6px; font-weight: 600 }
+.verdict { display: flex; align-items: center; gap: 6px; font-weight: 600; margin: 0 }
 .yes > .verdict { color: var(--green) }
 .partial > .verdict { color: var(--amber) }
 .no > .verdict { color: var(--red) }

@@ -243,11 +243,12 @@ function ItemRow({ number, item, type, lang, value, feedback, onChange, onBlur }
         ) : onChange ? (
           <TextAnswer long={type === "writing"} oneLine={type === "fill_blank"} labelledBy={id} lang={lang} value={value} onChange={onChange} onBlur={onBlur} />
         ) : (
-          <p className={`given ${feedback?.correct === "no" && type === "fill_blank" && value.trim() ? "struck" : ""}`} lang={lang}>
-            {value.trim() || <span className="quiet">No answer</span>}
-          </p>
+          <div className="given">
+            <small>Your answer</small>
+            <p lang={lang}>{value.trim() || <span className="quiet">No answer</span>}</p>
+          </div>
         )}
-        {feedback && <Correction feedback={feedback} item={item} lang={lang} />}
+        {feedback && <Correction feedback={feedback} item={item} type={type} lang={lang} />}
       </div>
     </li>
   );
@@ -310,16 +311,28 @@ const Mark = ({ kind }: { kind: Correct }) => (
   <svg className={`mark ${kind}`} viewBox="0 0 20 20" role="img" aria-label={MARK[kind].label}><path d={MARK[kind].path} /></svg>
 );
 
-function Correction({ feedback, item, lang }: { feedback: Feedback; item: Item; lang: string }) {
-  const correction = feedback.correction.trim();
-  const others = expectedList(item.expected).filter((e) => e.trim() !== correction);
+function Correction({ feedback, item, type, lang }: { feedback: Feedback; item: Item; type: Exercise["type"]; lang: string }) {
+  const right = feedback.correct === "yes";
+  const expected = expectedList(item.expected);
+  // A multiple choice list already ticks the right option, so it isn't repeated here.
+  const correction = item.options?.includes(feedback.correction.trim()) ? "" : feedback.correction.trim();
+  const answer = correction || (right || item.options ? "" : expected[0]);
+  const others = right || item.options ? [] : expected.filter((e) => e.trim() !== answer);
   return (
     <div className={`correction ${feedback.correct}`}>
       <p className="verdict"><Mark kind={feedback.correct} /> {MARK[feedback.correct].label}</p>
-      {correction && <div className="pen" lang={lang}><Md text={correction} /></div>}
-      {feedback.explanation && <Md text={feedback.explanation} />}
-      {feedback.correct !== "yes" && !item.options && others.length > 0 && (
-        <p className="quiet">Model answer: <span lang={lang}>{others.join(" / ")}</span></p>
+      {answer && (
+        <div>
+          <small>{right ? "Suggestion" : type === "writing" ? "Corrected text" : "Correct answer"}</small>
+          <div className="pen" lang={lang}><Md text={answer} /></div>
+          {others.length > 0 && <p className="quiet">Also possible: <span lang={lang}>{others.join(" / ")}</span></p>}
+        </div>
+      )}
+      {feedback.explanation && (
+        <div>
+          <small>Why</small>
+          <Md text={feedback.explanation} />
+        </div>
       )}
     </div>
   );
