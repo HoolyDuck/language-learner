@@ -15,7 +15,7 @@ const page = (title: string, body: string) => `<!doctype html>
 * { box-sizing: border-box }
 body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, sans-serif }
 main { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px 22px }
-h1 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; text-wrap: balance }
+h1 { font-size: 24px; font-weight: 600; line-height: 1.25; margin: 0 0 10px; text-wrap: balance }
 p { margin: 0 0 14px; color: var(--soft) } strong { color: var(--ink) } .bad { color: var(--bad) }
 label { display: block; font-weight: 600; margin-bottom: 6px }
 input { width: 100%; font: inherit; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: inherit }
