@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { Language, Status } from "../shared/lesson";
+import type { Language } from "../shared/lesson";
 
 export function navigate(path: string) {
   history.pushState(null, "", path);
@@ -69,9 +69,9 @@ export const InlineMd = ({ text }: { text: string }) => (
 );
 
 export const LANGUAGE: Record<Language, string> = { en: "English", pl: "Polish" };
-export const STATUS: Record<Status, string> = { new: "New", in_progress: "In progress", submitted: "Waiting for grading", graded: "Graded" };
 export const LangTag = ({ language }: { language: Language }) => <span className={`tag ${language}`} title={LANGUAGE[language]}>{language.toUpperCase()}</span>;
 export const Sound = ({ text }: { text?: string }) => (text ? <small lang="uk">[{text}]</small> : null);
+export const Chevron = () => <svg className="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" /></svg>;
 export const percent = (score: number) => `${Math.round(score * 100)}%`;
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 export const niceDate = (date: string) =>

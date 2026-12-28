@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Card, LessonSummary, Skill, SkillLevel } from "../shared/lesson";
 import { api } from "./api";
-import { capital, LANGUAGE, LangTag, Link, niceDate, Pending, percent, Sound, STATUS, useLoad } from "./ui";
+import { capital, Chevron, LANGUAGE, LangTag, Link, niceDate, Pending, percent, Sound, useLoad } from "./ui";
 
 export function HomePage() {
   const { data, error, reload } = useLoad(api.lessons, []);
@@ -22,27 +22,38 @@ const LessonList = ({ title, lessons }: { title: string; lessons: LessonSummary[
   <>
     <h2>{title}</h2>
     <ul className="list">
-      {lessons.map((lesson) => (
-        <li key={lesson.lesson_id}>
-          <Link to={`/l/${lesson.slug}`} className="lesson-link">
-            <span className="lesson-main">
-              <strong>{lesson.title}</strong>
-              <span className="topics">
-                {lesson.topics.map((t) => <span key={t.language + t.topic}><LangTag language={t.language} /> {t.topic}</span>)}
-              </span>
-              <small>{niceDate(lesson.date)}, {lesson.status === "in_progress" ? `${lesson.answered} of ${lesson.total} answered` : STATUS[lesson.status].toLowerCase()}</small>
-            </span>
-            {lesson.status === "graded" && (
-              <span className="list-score">
-                {lesson.languages.map((l) => <span key={l}><LangTag language={l} /> {percent(lesson.scores[l] ?? 0)}</span>)}
-              </span>
-            )}
-          </Link>
-        </li>
-      ))}
+      {lessons.map((lesson) => <LessonRow key={lesson.lesson_id} lesson={lesson} />)}
     </ul>
   </>
 );
+
+function summary(lesson: LessonSummary): string {
+  if (lesson.status === "graded") return lesson.languages.map((l) => `${LANGUAGE[l]} ${percent(lesson.scores[l] ?? 0)}`).join(", ");
+  if (lesson.status === "submitted") return "Waiting for grading";
+  return lesson.answered ? `${lesson.answered} of ${lesson.total} answered` : `${lesson.total} items`;
+}
+
+/** Two lines per lesson. The arrow shows the full title and the topics. */
+function LessonRow({ lesson }: { lesson: LessonSummary }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <li className={open ? "lesson-row open" : "lesson-row"}>
+      <Link to={`/l/${lesson.slug}`} className="lesson-link">
+        <strong>{lesson.title}</strong>
+        <small>{niceDate(lesson.date)} · {summary(lesson)}</small>
+      </Link>
+      <button className="expand" aria-expanded={open} aria-controls={id} aria-label={`Topics in ${lesson.title}`} onClick={() => setOpen(!open)}>
+        <Chevron />
+      </button>
+      <div className="lesson-topics" id={id} hidden={!open}>
+        {lesson.languages.map((l) => (
+          <p key={l}><span className="quiet">{LANGUAGE[l]}:</span> {lesson.topics.filter((t) => t.language === l).map((t) => t.topic).join(", ")}</p>
+        ))}
+      </div>
+    </li>
+  );
+}
 
 export function ProgressPage() {
   const { data, error, reload } = useLoad(api.progress, []);

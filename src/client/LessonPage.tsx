@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { allItems, expectedList, type Correct, type Exercise, type Feedback, type Item, type LessonView, type Section, type Vocab } from "../shared/lesson";
 import { api } from "./api";
 import { useAnswers, type SaveState } from "./useAnswers";
-import { capital, InlineMd, LANGUAGE, LangTag, Link, Md, niceDate, Pending, percent, Sound, useLoad } from "./ui";
+import { capital, Chevron, InlineMd, LANGUAGE, LangTag, Link, Md, niceDate, Pending, percent, Sound, useLoad } from "./ui";
 import { PronunciationKey } from "./PronunciationKey";
 
 export function LessonPage({ slug }: { slug: string }) {
@@ -150,7 +150,7 @@ function Collapsible({ startOpen, summary, className, children }: { startOpen: b
     <section className={className}>
       <button className="summary" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         {summary}
-        <svg className="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" /></svg>
+        <Chevron />
       </button>
       <div id={id} hidden={!open}>{children}</div>
     </section>
