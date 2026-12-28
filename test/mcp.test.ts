@@ -162,6 +162,34 @@ describe("tools", () => {
     expect((await grade("juggling")).isError).toBe(true);
   });
 
+  it("grades English and Polish separately", async () => {
+    const { data } = await tool("create_lesson", { lesson: sampleLesson() });
+    const { lesson_id } = data;
+    await (await browser())("POST", `/api/lessons/${data.url.split("/l/")[1]}/submit`, { answers: { "en-idioms-1": "corners", "pl-gen-fill-1": "czas" } });
+    const items = [{ item_id: "en-idioms-1", correct: "yes" }, { item_id: "pl-gen-fill-1", correct: "no" }];
+    const send = (comments: object) => tool("submit_feedback", { lesson_id, items, ...comments });
+
+    expect((await send({})).text).toContain("language_comments.en: missing");
+    const half = await send({ language_comments: { en: "Good." } });
+    expect(half.isError).toBe(true);
+    expect(half.text).toContain("language_comments.pl: missing");
+
+    expect((await send({ language_comments: { en: "Good.", pl: "Повторіть родовий." } })).data.scores).toEqual({ en: 0.125, pl: 0 });
+    const lesson = (await tool("get_lesson", { lesson_id })).data;
+    expect(lesson).toMatchObject({ overall_comment: null, language_comments: { en: "Good.", pl: "Повторіть родовий." }, scores: { en: 0.125, pl: 0 } });
+    expect((await tool("list_lessons", { status: "graded" })).data.lessons[0].scores).toEqual({ en: 0.125, pl: 0 });
+
+    // The first version of the tool sent one comment for everything.
+    expect((await send({ overall_comment: "ok" })).isError).toBe(false);
+    expect((await tool("get_lesson", { lesson_id })).data).toMatchObject({ overall_comment: "ok", language_comments: {}, scores: { en: 0.125, pl: 0 } });
+  });
+
+  it("refuses a comment for a language the lesson doesn't have", async () => {
+    const lesson_id = await submittedLesson();
+    const result = await tool("submit_feedback", { lesson_id, language_comments: { en: "x", pl: "y" }, items: [{ item_id: "pl-gen-fill-1", correct: "yes" }, { item_id: "pl-gen-fill-2", correct: "no" }] });
+    expect(result.text).toContain("this lesson has no en section");
+  });
+
   it("refuses feedback that is incomplete, unknown, out of range or too early", async () => {
     const lesson_id = await submittedLesson();
     const send = (items: unknown[], id = lesson_id) => tool("submit_feedback", { lesson_id: id, overall_comment: "ok", items });

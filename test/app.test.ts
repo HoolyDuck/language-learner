@@ -58,7 +58,7 @@ describe("answering a lesson", () => {
 
     expect((await api("POST", `${path}/reopen`)).body.status).toBe("in_progress");
     await api("POST", `${path}/submit`, { answers: {} });
-    await submitFeedback(env.DB, lesson_id, "Добре!", [
+    await submitFeedback(env.DB, lesson_id, { overall: "Добре!" }, [
       { item_id: "pl-gen-fill-1", correct: "yes" },
       { item_id: "pl-gen-fill-2", correct: "yes" },
     ]);

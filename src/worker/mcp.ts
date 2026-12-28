@@ -9,7 +9,7 @@ const INSTRUCTIONS = `Language practice app for one learner who studies English 
 
 Writing a lesson: call get_progress first to pick topics (bring weak topics back from a new angle, avoid repeating strong recent ones), then list_lessons to see what was covered recently, then create_lesson. Post the returned url in the chat: the learner answers in the app, not in the chat. Do not paste the lesson itself.
 
-Grading: call list_lessons with status "submitted", then get_answers for each, then submit_feedback. The learner sees the feedback in the app.
+Grading: call list_lessons with status "submitted", then get_answers for each, then submit_feedback. Grade English and Polish separately: each language gets its own score and its own comment. The learner sees the feedback in the app.
 
 Language rules: explain Polish in Ukrainian, comparing with Ukrainian forms and flagging false friends. Explain English in English.`;
 
@@ -94,7 +94,7 @@ Pronunciation: ${PRONUNCIATION_GUIDE}`,
     "list_lessons",
     {
       title: "List lessons",
-      description: `List lessons, newest first, with topics, status, how many items are answered, and the average score (0 to 1) once graded.
+      description: `List lessons, newest first, with topics, status, how many items are answered, and once graded the average score (0 to 1), both overall (score) and per language (scores.en, scores.pl).
 Status: new (not opened), in_progress (some answers saved), submitted (finished and WAITING FOR YOU TO GRADE), graded.
 Call with status "submitted" to find lessons to grade. Call without status before writing a lesson to see which topics were covered recently.`,
       inputSchema: z.object({ status: z.enum(["new", "in_progress", "submitted", "graded"]).optional() }),
@@ -167,19 +167,26 @@ Grade only when ready_to_grade is true. Judge meaning and grammar, not exact mat
     {
       title: "Submit feedback",
       description: `Write the grading back into the app. Marks the lesson as graded and updates topic statistics. Only for lessons with status submitted (or graded, to replace earlier feedback).
-Send every answered item in ONE call; the call replaces all earlier feedback for the lesson. Items the learner skipped may be left out: they are marked wrong with the expected answer shown.
+English and Polish are graded separately. The app shows a score and a comment for each language, worked out from the items in its sections, so write one comment per language in language_comments and judge each language only on its own items.
+Send every answered item, of both languages, in ONE call; the call replaces all earlier feedback for the lesson. Items the learner skipped may be left out: they are marked wrong with the expected answer shown.
 Each item counts towards a skill level (vocabulary, grammar, reading, translation, writing, spelling). It is derived from the exercise; set skill on an item only to override it. Polish spelling is also measured automatically by comparing the answer with correction and expected, so write the correction with full Polish letters.
 If anything is wrong with the call, nothing is saved and the error lists what to fix.`,
       inputSchema: z.object({
         lesson_id: lessonId,
-        overall_comment: z.string().min(1).describe("Two to five sentences shown at the top: what went well, the main pattern to fix, what to revise. Markdown allowed."),
+        language_comments: z
+          .strictObject({ en: z.string().min(1).optional(), pl: z.string().min(1).optional() })
+          .optional()
+          .describe(
+            "One comment for each language in the lesson, shown next to that language's score. Two to five sentences: what went well, the main pattern to fix, what to revise. en in English, pl in Ukrainian. Markdown allowed."
+          ),
+        overall_comment: z.string().min(1).optional().describe("Older, single comment for the whole lesson, shown above both results. Not needed when language_comments covers every language."),
         items: z.array(feedbackItem).min(1),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    ({ lesson_id, overall_comment, items }) =>
+    ({ lesson_id, overall_comment, language_comments, items }) =>
       run(async () => {
-        const { slug, ...result } = await submitFeedback(db, lesson_id, overall_comment, items);
+        const { slug, ...result } = await submitFeedback(db, lesson_id, { overall: overall_comment, languages: language_comments }, items);
         return { ...result, url: url(slug) };
       })
   );

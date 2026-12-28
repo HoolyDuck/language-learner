@@ -36,6 +36,7 @@ interface LessonRow {
   status: Status;
   content_json: string;
   overall_comment: string | null;
+  language_comments: string | null;
   submitted_at: string | null;
   graded_at: string | null;
 }
@@ -71,6 +72,18 @@ function slugify(title: string): string {
   return ascii || "lesson";
 }
 
+const average = (scores: number[]) => scores.reduce((a, b) => a + b, 0) / scores.length;
+
+/** English and Polish are graded on their own, so each gets its own average. */
+function scoresByLanguage(content: Lesson, scoreOf: (itemId: string) => number | undefined): LessonSummary["scores"] {
+  const found: Partial<Record<Language, number[]>> = {};
+  for (const { section, item } of allItems(content)) {
+    const score = scoreOf(item.id);
+    if (score !== undefined) (found[section.language] ??= []).push(score);
+  }
+  return Object.fromEntries(Object.entries(found).map(([language, scores]) => [language, round(average(scores))]));
+}
+
 export async function createLesson(db: D1Database, lesson: Lesson): Promise<{ lesson_id: string; slug: string }> {
   const lesson_id = crypto.randomUUID();
   const slug = `${lesson.date}-${slugify(lesson.title)}-${lesson_id.slice(0, 6)}`;
@@ -82,7 +95,7 @@ export async function createLesson(db: D1Database, lesson: Lesson): Promise<{ le
   return { lesson_id, slug };
 }
 
-function summarize(row: LessonRow, content: Lesson, answered: number, score: number | null): LessonSummary {
+function summarize(row: LessonRow, content: Lesson, answered: number, score: number | null, scores: LessonSummary["scores"]): LessonSummary {
   const topics = new Map(content.sections.map((s) => [`${s.language}:${normalizeTopic(s.topic)}`, { language: s.language, topic: s.topic }]));
   return {
     lesson_id: row.id,
@@ -95,6 +108,7 @@ function summarize(row: LessonRow, content: Lesson, answered: number, score: num
     answered,
     total: allItems(content).length,
     score: score === null ? null : round(score),
+    scores,
     created_at: row.created_at,
     submitted_at: row.submitted_at,
     graded_at: row.graded_at,
@@ -106,13 +120,18 @@ export async function listLessons(db: D1Database, status?: Status): Promise<Less
     .prepare(
       `SELECT l.*,
         (SELECT COUNT(*) FROM answers a WHERE a.lesson_id = l.id AND TRIM(a.value) <> '') AS answered,
-        (SELECT AVG(score) FROM feedback f WHERE f.lesson_id = l.id) AS score
+        (SELECT AVG(score) FROM feedback f WHERE f.lesson_id = l.id) AS score,
+        (SELECT AVG(score) FROM feedback f WHERE f.lesson_id = l.id AND f.language = 'en') AS en,
+        (SELECT AVG(score) FROM feedback f WHERE f.lesson_id = l.id AND f.language = 'pl') AS pl
        FROM lessons l WHERE ?1 IS NULL OR l.status = ?1
        ORDER BY l.date DESC, l.created_at DESC LIMIT 200`
     )
     .bind(status ?? null)
-    .all<LessonRow & { answered: number; score: number | null }>();
-  return results.map((row) => summarize(row, JSON.parse(row.content_json), row.answered, row.score));
+    .all<LessonRow & { answered: number; score: number | null; en: number | null; pl: number | null }>();
+  return results.map((row) => {
+    const scores = { ...(row.en !== null && { en: round(row.en) }), ...(row.pl !== null && { pl: round(row.pl) }) };
+    return summarize(row, JSON.parse(row.content_json), row.answered, row.score, scores);
+  });
 }
 
 /** Accepts the lesson id or the slug from its URL. */
@@ -137,11 +156,13 @@ export async function getLesson(db: D1Database, ref: string): Promise<LessonView
       row,
       content,
       Object.values(answers).filter((v) => v.trim()).length,
-      scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null
+      scores.length ? average(scores) : null,
+      scoresByLanguage(content, (id) => feedback[id]?.score)
     ),
     content,
     answers,
-    overall_comment: row.overall_comment,
+    overall_comment: row.overall_comment || null,
+    language_comments: row.language_comments ? JSON.parse(row.language_comments) : {},
     feedback,
   };
 }
@@ -202,7 +223,12 @@ export async function reopenLesson(db: D1Database, ref: string): Promise<void> {
   if (!meta.changes) throw new UserError("Only a submitted lesson that isn't graded yet can be reopened.", 409);
 }
 
-export async function submitFeedback(db: D1Database, ref: string, overallComment: string, input: FeedbackInput[]) {
+export interface Comments {
+  overall?: string;
+  languages?: Partial<Record<Language, string>>;
+}
+
+export async function submitFeedback(db: D1Database, ref: string, comments: Comments, input: FeedbackInput[]) {
   const lesson = await getLesson(db, ref);
   if (lesson.status !== "submitted" && lesson.status !== "graded") {
     throw new UserError(`Lesson "${lesson.title}" is ${lesson.status}: the learner has not submitted it yet, so it can't be graded.`, 409);
@@ -211,6 +237,15 @@ export async function submitFeedback(db: D1Database, ref: string, overallComment
   const known = new Set(items.map(({ item }) => item.id));
   const given = new Map<string, FeedbackInput>();
   const problems: string[] = [];
+  const languageComments = comments.languages ?? {};
+  for (const language of Object.keys(languageComments) as Language[]) {
+    if (!lesson.languages.includes(language)) problems.push(`- language_comments.${language}: this lesson has no ${language} section`);
+  }
+  if (!comments.overall) {
+    for (const language of lesson.languages) {
+      if (!languageComments[language]) problems.push(`- language_comments.${language}: missing. Write one comment for each language in the lesson`);
+    }
+  }
   for (const entry of input) {
     if (!known.has(entry.item_id)) problems.push(`- ${entry.item_id}: no such item in this lesson`);
     if (given.has(entry.item_id)) problems.push(`- ${entry.item_id}: listed twice`);
@@ -241,8 +276,8 @@ export async function submitFeedback(db: D1Database, ref: string, overallComment
         .bind(lesson.lesson_id, r.item_id, r.language, r.topic, r.correct, r.correction ?? "", r.explanation ?? "", r.score, r.skill ?? null)
     ),
     db
-      .prepare("UPDATE lessons SET status = 'graded', overall_comment = ?, graded_at = ? WHERE id = ?")
-      .bind(overallComment, now(), lesson.lesson_id),
+      .prepare("UPDATE lessons SET status = 'graded', overall_comment = ?, language_comments = ?, graded_at = ? WHERE id = ?")
+      .bind(comments.overall ?? null, Object.keys(languageComments).length ? JSON.stringify(languageComments) : null, now(), lesson.lesson_id),
     ...[...topics.values()].map(({ language, topic }) =>
       db
         .prepare(
@@ -257,8 +292,8 @@ export async function submitFeedback(db: D1Database, ref: string, overallComment
         .bind(language, topic)
     ),
   ]);
-  const score = rows.reduce((sum, r) => sum + r.score, 0) / rows.length;
-  return { lesson_id: lesson.lesson_id, slug: lesson.slug, status: "graded" as const, score: round(score), items_graded: rows.length };
+  const byItem = new Map(rows.map((r) => [r.item_id, r.score]));
+  return { lesson_id: lesson.lesson_id, slug: lesson.slug, status: "graded" as const, score: round(average(rows.map((r) => r.score))), scores: scoresByLanguage(lesson.content, (id) => byItem.get(id)), items_graded: rows.length };
 }
 
 const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / DAY;

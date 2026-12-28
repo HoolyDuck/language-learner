@@ -32,7 +32,11 @@ const LessonList = ({ title, lessons }: { title: string; lessons: LessonSummary[
               </span>
               <small>{niceDate(lesson.date)}, {lesson.status === "in_progress" ? `${lesson.answered} of ${lesson.total} answered` : STATUS[lesson.status].toLowerCase()}</small>
             </span>
-            {lesson.score !== null && lesson.status === "graded" && <span className="list-score">{percent(lesson.score)}</span>}
+            {lesson.status === "graded" && (
+              <span className="list-score">
+                {lesson.languages.map((l) => <span key={l}><LangTag language={l} /> {percent(lesson.scores[l] ?? 0)}</span>)}
+              </span>
+            )}
           </Link>
         </li>
       ))}

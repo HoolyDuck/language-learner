@@ -168,6 +168,8 @@ export interface LessonSummary {
   total: number;
   /** Average item score from 0 to 1, once graded. */
   score: number | null;
+  /** The same average for each language on its own. */
+  scores: Partial<Record<Language, number>>;
   created_at: string;
   submitted_at: string | null;
   graded_at: string | null;
@@ -176,6 +178,7 @@ export interface LessonView extends LessonSummary {
   content: Lesson;
   answers: Record<string, string>;
   overall_comment: string | null;
+  language_comments: Partial<Record<Language, string>>;
   feedback: Record<string, Feedback>;
 }
 export interface TopicStat {

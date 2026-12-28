@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { allItems, expectedList, type Correct, type Exercise, type Feedback, type Item, type LessonView, type Section, type Vocab } from "../shared/lesson";
 import { api } from "./api";
 import { useAnswers, type SaveState } from "./useAnswers";
-import { capital, InlineMd, LangTag, Link, Md, niceDate, Pending, percent, Sound, useLoad } from "./ui";
+import { capital, InlineMd, LANGUAGE, LangTag, Link, Md, niceDate, Pending, percent, Sound, useLoad } from "./ui";
 import { PronunciationKey } from "./PronunciationKey";
 
 export function LessonPage({ slug }: { slug: string }) {
@@ -116,19 +116,30 @@ function ProgressBar({ answered, total, state }: { answered: number; total: numb
   );
 }
 
+/** English and Polish are graded on their own, each with its score, tally and comment. */
 function Result({ lesson }: { lesson: LessonView }) {
-  const marks = Object.values(lesson.feedback).map((f) => f.correct);
-  const count = (kind: Correct) => marks.filter((m) => m === kind).length;
+  const items = allItems(lesson.content);
   return (
-    <div className="notice result">
-      <p className="score">{percent(lesson.score ?? 0)}</p>
-      <ul className="tally">
-        <li><Mark kind="yes" /> {count("yes")} right</li>
-        <li><Mark kind="partial" /> {count("partial")} almost</li>
-        <li><Mark kind="no" /> {count("no")} wrong</li>
-      </ul>
-      {lesson.overall_comment && <Md text={lesson.overall_comment} />}
-    </div>
+    <>
+      {lesson.overall_comment && <div className="notice"><Md text={lesson.overall_comment} /></div>}
+      {lesson.languages.map((language) => {
+        const marks = items.filter(({ section }) => section.language === language).map(({ item }) => lesson.feedback[item.id]?.correct);
+        const count = (kind: Correct) => marks.filter((m) => m === kind).length;
+        const comment = lesson.language_comments[language];
+        return (
+          <section className="notice result" key={language}>
+            <h2>{LANGUAGE[language]}</h2>
+            <p className="score">{percent(lesson.scores[language] ?? 0)}</p>
+            <ul className="tally">
+              <li><Mark kind="yes" /> {count("yes")} right</li>
+              <li><Mark kind="partial" /> {count("partial")} almost</li>
+              <li><Mark kind="no" /> {count("no")} wrong</li>
+            </ul>
+            {comment && <Md text={comment} />}
+          </section>
+        );
+      })}
+    </>
   );
 }
 
