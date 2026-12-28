@@ -82,6 +82,11 @@ small { display: block; font-size: var(--small); color: var(--soft) }
 .expand { display: grid; place-items: center; width: 52px; padding: 0; background: none; border: 0 }
 .lesson-topics { grid-column: 1 / -1; padding: 0 16px 14px }
 .lesson-topics p { margin: 0 }
+.lesson-topics p + p { margin-top: 8px }
+.lesson-topics small { min-width: 56px }
+.labels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.lesson-link .labels { margin-top: 5px }
+.lesson-link small { margin-right: 4px }
 .streak { margin: 12px 0 }
 .skill { padding: 12px 16px; display: grid; gap: 8px }
 .skill-line { display: flex; justify-content: space-between; gap: 12px }

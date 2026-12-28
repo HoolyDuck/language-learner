@@ -27,10 +27,10 @@ const LessonList = ({ title, lessons }: { title: string; lessons: LessonSummary[
   </>
 );
 
-function summary(lesson: LessonSummary): string {
-  if (lesson.status === "graded") return lesson.languages.map((l) => `${LANGUAGE[l]} ${percent(lesson.scores[l] ?? 0)}`).join(", ");
-  if (lesson.status === "submitted") return "Waiting for grading";
-  return lesson.answered ? `${lesson.answered} of ${lesson.total} answered` : `${lesson.total} items`;
+function labels(lesson: LessonSummary): string[] {
+  if (lesson.status === "graded") return lesson.languages.map((l) => `${l.toUpperCase()} ${percent(lesson.scores[l] ?? 0)}`);
+  if (lesson.status === "submitted") return ["Waiting for grading"];
+  return lesson.answered ? [`${lesson.answered} of ${lesson.total} answered`] : ["New", `${lesson.total} items`];
 }
 
 /** Two lines per lesson. The arrow shows the full title and the topics. */
@@ -41,14 +41,20 @@ function LessonRow({ lesson }: { lesson: LessonSummary }) {
     <li className={open ? "lesson-row open" : "lesson-row"}>
       <Link to={`/l/${lesson.slug}`} className="lesson-link">
         <strong>{lesson.title}</strong>
-        <small>{niceDate(lesson.date)} · {summary(lesson)}</small>
+        <span className="labels">
+          <small>{niceDate(lesson.date)}</small>
+          {labels(lesson).map((label) => <span className="tag" key={label}>{label}</span>)}
+        </span>
       </Link>
       <button className="expand" aria-expanded={open} aria-controls={id} aria-label={`Topics in ${lesson.title}`} onClick={() => setOpen(!open)}>
         <Chevron />
       </button>
       <div className="lesson-topics" id={id} hidden={!open}>
         {lesson.languages.map((l) => (
-          <p key={l}><span className="quiet">{LANGUAGE[l]}:</span> {lesson.topics.filter((t) => t.language === l).map((t) => t.topic).join(", ")}</p>
+          <p className="labels" key={l}>
+            <small>{LANGUAGE[l]}</small>
+            {lesson.topics.filter((t) => t.language === l).map((t) => <span className="tag" key={t.topic}>{capital(t.topic)}</span>)}
+          </p>
         ))}
       </div>
     </li>
