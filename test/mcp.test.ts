@@ -139,6 +139,29 @@ describe("tools", () => {
     expect((await tool("get_progress")).data.topics[0]).toMatchObject({ attempts: 2, avg_score: 0.111, last_score: 0.222 });
   });
 
+  it("documents pronunciation where the lesson is written", async () => {
+    const tool = (await client.listTools()).tools.find((t) => t.name === "create_lesson")!;
+    expect(tool.description).toContain("pociąg → почьонґ");
+    expect(JSON.stringify(tool.inputSchema)).toContain("example_pronunciation");
+  });
+
+  it("turns grading into skill levels, with or without a skill tag", async () => {
+    const lesson_id = await submittedLesson();
+    const suggested = (await tool("get_answers", { lesson_id })).data.exercises.map((e: any) => e.skill);
+    expect(suggested).toEqual(["grammar", "translation", "reading"]);
+    const grade = (skill?: string) =>
+      tool("submit_feedback", { lesson_id, overall_comment: "ok", items: [{ item_id: "pl-gen-fill-1", correct: "yes" }, { item_id: "pl-gen-fill-2", correct: "yes", skill }] });
+    const level = async (skill: string) => (await tool("get_progress")).data.skills.find((s: any) => s.skill === skill);
+
+    await grade();
+    expect(await level("grammar")).toMatchObject({ language: "pl", topic: "genitive", level: 3, cefr: "A2.1", items: 4 });
+    expect(await level("vocabulary")).toMatchObject({ topic: null, level: 0, items: 0 });
+    await grade("vocabulary");
+    expect(await level("grammar")).toMatchObject({ level: 2, cefr: "A1.2", items: 3 });
+    expect(await level("vocabulary")).toMatchObject({ level: 3, cefr: "A2.1", items: 1 });
+    expect((await grade("juggling")).isError).toBe(true);
+  });
+
   it("refuses feedback that is incomplete, unknown, out of range or too early", async () => {
     const lesson_id = await submittedLesson();
     const send = (items: unknown[], id = lesson_id) => tool("submit_feedback", { lesson_id: id, overall_comment: "ok", items });

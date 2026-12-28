@@ -79,16 +79,15 @@ small { display: block; font-size: var(--small); color: var(--soft) }
 .lesson-main { flex: 1; min-width: 0; display: grid; gap: 6px }
 .topics { display: flex; flex-wrap: wrap; gap: 6px 14px }
 .list-score { font-weight: 600 }
-.streak { margin: 12px 0 0 }
-.topic { padding: 14px 16px }
-.topic-line { display: flex; justify-content: space-between; gap: 12px }
-.weak { color: var(--red) }
+.streak { margin: 12px 0 }
+.skill { padding: 12px 16px; display: grid; gap: 8px }
+.skill-line { display: flex; justify-content: space-between; gap: 12px }
+.dots { display: flex; gap: 4px }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--soft) }
+.dots i:nth-child(even):not(:last-child) { margin-right: 8px }
+.dots i.on { background: var(--green); border-color: var(--green) }
 form > .button { margin-top: 32px }
-meter, progress { display: block; width: 100%; height: 8px; margin: 8px 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--line); -webkit-appearance: none; appearance: none }
-meter::-webkit-meter-inner-element { display: block; height: 100% }
-meter::-webkit-meter-bar { height: 8px; border: 0; border-radius: 4px; background: var(--line) }
-meter::-webkit-meter-optimum-value { background: var(--blue); border-radius: 4px }
-meter::-moz-meter-bar { background: var(--blue) }
+progress { display: block; width: 100%; height: 8px; margin: 8px 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--line); -webkit-appearance: none; appearance: none }
 progress::-webkit-progress-bar { background: var(--line) }
 progress::-webkit-progress-value { background: var(--blue); border-radius: 4px; transition: width .25s }
 progress::-moz-progress-bar { background: var(--blue) }
@@ -127,11 +126,13 @@ progress::-moz-progress-bar { background: var(--blue) }
 .vocab { list-style: none; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -16px; padding: 2px 16px 10px; scroll-padding: 16px }
 .vocab > li { flex: 0 0 min(78%, 270px); scroll-snap-align: start; display: flex }
 .card { flex: 1; display: grid; gap: 6px; align-content: start; background: var(--bg); border-radius: 10px; padding: 14px; line-height: 1.4 }
-.card em, .flashcard em { font-style: normal }
 
 .exercise { border-top: 1px solid var(--line); margin-top: 24px }
 .exercise > h2 { margin: 20px 0 6px }
 .context { background: var(--bg); border-radius: 10px; padding: 14px; margin-top: 12px }
+.dialogue { display: grid; gap: 10px }
+.sounds { margin: 0 0 12px }
+.sounds summary { color: var(--blue); cursor: pointer; width: fit-content; padding: 6px 0 }
 .items { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 24px }
 .items:has(.correction) { gap: 36px }
 .item { display: flex; gap: 10px }

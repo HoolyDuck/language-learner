@@ -2,7 +2,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { allItems, expectedList, type Correct, type Exercise, type Feedback, type Item, type LessonView, type Section, type Vocab } from "../shared/lesson";
 import { api } from "./api";
 import { useAnswers, type SaveState } from "./useAnswers";
-import { capital, InlineMd, LangTag, Link, Md, niceDate, Pending, percent, useLoad } from "./ui";
+import { capital, InlineMd, LangTag, Link, Md, niceDate, Pending, percent, Sound, useLoad } from "./ui";
+import { PronunciationKey } from "./PronunciationKey";
 
 export function LessonPage({ slug }: { slug: string }) {
   const { data, error, reload } = useLoad(() => api.lesson(slug), [slug]);
@@ -174,6 +175,7 @@ function SectionBlock({ section, startOpen, answers, feedback, onChange, onBlur 
       }
     >
       <Md text={section.intro_markdown} />
+      {section.language === "pl" && <PronunciationKey />}
       {section.vocab.length > 0 && (
         <>
           <h2>Words</h2>
@@ -187,6 +189,16 @@ function SectionBlock({ section, startOpen, answers, feedback, onChange, onBlur 
           <h2>Exercise {index + 1}</h2>
           <Md text={exercise.instructions} />
           {exercise.context_markdown && <div className="context" lang={section.language}><Md text={exercise.context_markdown} /></div>}
+          {exercise.dialogue && (
+            <div className="context dialogue">
+              {exercise.dialogue.map((line, l) => (
+                <div key={l}>
+                  <span lang={section.language}>{line.speaker && <strong>{line.speaker}: </strong>}{line.text}</span>
+                  <Sound text={line.pronunciation} />
+                </div>
+              ))}
+            </div>
+          )}
           <ol className="items">
             {exercise.items.map((item, i) => (
               <ItemRow
@@ -210,9 +222,9 @@ function SectionBlock({ section, startOpen, answers, feedback, onChange, onBlur 
 
 export const VocabCard = ({ vocab, lang }: { vocab: Vocab; lang: string }) => (
   <div className="card">
-    <strong lang={lang}>{vocab.term}</strong>
+    <div><strong lang={lang}>{vocab.term}</strong><Sound text={vocab.pronunciation} /></div>
     <span>{vocab.meaning}</span>
-    <em lang={lang}>{vocab.example}</em>
+    <div><span lang={lang}>{vocab.example}</span><Sound text={vocab.example_pronunciation} /></div>
     {vocab.translation && <span className="quiet">{vocab.translation}</span>}
   </div>
 );

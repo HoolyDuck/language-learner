@@ -71,6 +71,7 @@ export const InlineMd = ({ text }: { text: string }) => (
 export const LANGUAGE: Record<Language, string> = { en: "English", pl: "Polish" };
 export const STATUS: Record<Status, string> = { new: "New", in_progress: "In progress", submitted: "Waiting for grading", graded: "Graded" };
 export const LangTag = ({ language }: { language: Language }) => <span className={`tag ${language}`} title={LANGUAGE[language]}>{language.toUpperCase()}</span>;
+export const Sound = ({ text }: { text?: string }) => (text ? <small lang="uk">[{text}]</small> : null);
 export const percent = (score: number) => `${Math.round(score * 100)}%`;
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 export const niceDate = (date: string) =>

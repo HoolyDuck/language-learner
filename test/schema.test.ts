@@ -32,9 +32,28 @@ describe("lesson schema", () => {
     ["choice without options", (l) => delete l.sections[0].exercises[0].items[0].options, "options: multiple_choice needs 2-8 options"],
     ["choice answer given as a letter", (l) => (l.sections[0].exercises[0].items[0].expected = "B"), "expected must repeat the full text"],
     ["options on a text exercise", (l) => (l.sections[0].exercises[1].items[0].options = ["a", "b"]), "options is only for multiple_choice"],
-    ["dialogue without a dialogue", (l) => delete l.sections[1].exercises[2].context_markdown, "dialogue_questions needs the dialogue"],
+    ["dialogue without a dialogue", (l) => delete l.sections[1].exercises[2].dialogue, "dialogue_questions needs the dialogue"],
   ])("explains %s", (_name, change, message) => {
     expect(problems(change)).toContain(message);
+  });
+
+  it("still accepts lessons in the first format, without pronunciation and with the dialogue as Markdown", () => {
+    expect(
+      problems((l) => {
+        for (const v of l.sections[1].vocab) {
+          delete v.pronunciation;
+          delete v.example_pronunciation;
+        }
+        delete l.sections[1].exercises[2].dialogue;
+        l.sections[1].exercises[2].context_markdown = "**Ola:** Cześć!";
+      })
+    ).toBe("");
+  });
+
+  it("wants pronunciation in Ukrainian letters, and only for Polish", () => {
+    expect(problems((l) => (l.sections[1].vocab[0].pronunciation = "sklep"))).toContain("sections[1].vocab[0].pronunciation: Write the pronunciation in Ukrainian letters");
+    expect(problems((l) => (l.sections[1].exercises[2].dialogue[0].pronunciation = "t͡ʂɛɕt͡ɕ"))).toContain("dialogue[0].pronunciation");
+    expect(problems((l) => (l.sections[0].vocab[0].pronunciation = "кат"))).toContain("only for Polish sections");
   });
 
   it("points at the first use of an id repeated in another section", () => {

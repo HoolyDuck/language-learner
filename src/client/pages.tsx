@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { Card, LessonSummary, TopicStat } from "../shared/lesson";
+import type { Card, LessonSummary, Skill, SkillLevel } from "../shared/lesson";
 import { api } from "./api";
-import { capital, LANGUAGE, LangTag, Link, niceDate, Pending, percent, STATUS, useLoad } from "./ui";
+import { capital, LANGUAGE, LangTag, Link, niceDate, Pending, percent, Sound, STATUS, useLoad } from "./ui";
 
 export function HomePage() {
   const { data, error, reload } = useLoad(api.lessons, []);
@@ -53,13 +53,25 @@ export function ProgressPage() {
         <strong>{days(streak.current_days)}</strong> in a row
         <small>Longest: {days(streak.longest_days)}. Lessons submitted: {data.lessons_submitted}.</small>
       </p>
-      {data.topics.length === 0 && <p className="quiet">Topic scores appear after your first graded lesson.</p>}
+      {data.skills.length === 0 && <p className="quiet">Your skill levels appear after your first graded lesson.</p>}
+      {data.skills.length > 0 && <p className="quiet">Each pair of dots is one level, from A1 to C2.</p>}
       {(["en", "pl"] as const).map((language) => {
-        const topics = data.topics.filter((t) => t.language === language);
-        return topics.length > 0 && (
+        const skills = data.skills.filter((s) => s.language === language);
+        const grammar = skills.filter((s) => s.skill === "grammar" && s.topic);
+        return skills.length > 0 && (
           <section key={language}>
             <h2>{LANGUAGE[language]}</h2>
-            <ul className="list">{topics.map((t) => <TopicRow key={t.topic} stat={t} weak={weak.has(language + t.topic)} />)}</ul>
+            <ul className="list">
+              {skills.filter((s) => s.skill !== "grammar").map((s) => <SkillRow key={s.skill} name={SKILL_NAME[s.skill]} skill={s} />)}
+            </ul>
+            {grammar.length > 0 && (
+              <>
+                <h2>{LANGUAGE[language]} grammar</h2>
+                <ul className="list">
+                  {grammar.map((s) => <SkillRow key={s.topic} name={capital(s.topic!)} skill={s} weak={weak.has(language + s.topic)} />)}
+                </ul>
+              </>
+            )}
           </section>
         );
       })}
@@ -68,14 +80,26 @@ export function ProgressPage() {
   );
 }
 
-const TopicRow = ({ stat, weak }: { stat: TopicStat; weak: boolean }) => (
-  <li className="topic">
-    <span className="topic-line"><strong>{capital(stat.topic)}</strong><span>{percent(stat.avg_score)}</span></span>
-    <meter value={stat.avg_score} max={1} aria-label={`Average score for ${stat.topic}`} />
-    <small>
-      {stat.attempts} {stat.attempts === 1 ? "lesson" : "lessons"}, last {percent(stat.last_score)} on {niceDate(stat.last_seen)}
-      {weak && <span className="weak">. Needs another round</span>}
-    </small>
+const SKILL_NAME: Record<Skill, string> = {
+  vocabulary: "Vocabulary",
+  grammar: "Grammar",
+  reading: "Reading",
+  translation: "Translation",
+  writing: "Writing",
+  spelling: "Spelling (ą, ę, ł, ś…)",
+};
+const STEPS = Array.from({ length: 12 }, (_, i) => i + 1);
+
+const SkillRow = ({ name, skill, weak }: { name: string; skill: SkillLevel; weak?: boolean }) => (
+  <li className="skill">
+    <span className="skill-line">
+      <strong>{name}</strong>
+      {skill.cefr ? <span>{skill.cefr}</span> : <span className="quiet">Not practised yet</span>}
+    </span>
+    <span className="dots" role="img" aria-label={skill.cefr ? `Step ${skill.level} of 12, from A1 to C2` : "No level yet"}>
+      {STEPS.map((n) => <i key={n} className={n <= skill.level ? "on" : ""} />)}
+    </span>
+    {weak && <small>Needs another round</small>}
   </li>
 );
 
@@ -115,10 +139,11 @@ export function CardsPage() {
           <button className="flashcard" onClick={() => setFlipped(!flipped)} aria-live="polite">
             <LangTag language={card.language} />
             <strong lang={card.language}>{card.term}</strong>
+            <Sound text={card.pronunciation} />
             {flipped ? (
               <>
                 <span>{card.meaning}</span>
-                <em lang={card.language}>{card.example}</em>
+                <span lang={card.language}>{card.example}<Sound text={card.example_pronunciation} /></span>
                 {card.translation && <span className="quiet">{card.translation}</span>}
               </>
             ) : (

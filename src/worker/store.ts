@@ -10,9 +10,11 @@ import {
   type LessonSummary,
   type LessonView,
   type Progress,
+  type Skill,
   type Status,
   type TopicStat,
 } from "../shared/lesson";
+import { computeSkills, type GradedLesson } from "./skills";
 
 /** A problem the caller can fix. The message is safe to show. */
 export class UserError extends Error {
@@ -44,6 +46,7 @@ export interface FeedbackInput {
   correction?: string;
   explanation?: string;
   score?: number;
+  skill?: Skill;
 }
 
 const WEAK_BELOW = 0.75;
@@ -213,6 +216,9 @@ export async function submitFeedback(db: D1Database, ref: string, overallComment
     if (given.has(entry.item_id)) problems.push(`- ${entry.item_id}: listed twice`);
     if (entry.correct === "yes" && entry.score === 0) problems.push(`- ${entry.item_id}: correct is "yes" but score is 0`);
     if (entry.correct === "no" && entry.score === 1) problems.push(`- ${entry.item_id}: correct is "no" but score is 1`);
+    if (entry.skill === "spelling" && items.some(({ section, item }) => item.id === entry.item_id && section.language !== "pl")) {
+      problems.push(`- ${entry.item_id}: skill "spelling" is only for Polish items`);
+    }
     given.set(entry.item_id, entry);
   }
   const rows = items.map(({ section, item }) => {
@@ -231,8 +237,8 @@ export async function submitFeedback(db: D1Database, ref: string, overallComment
     db.prepare("DELETE FROM feedback WHERE lesson_id = ?").bind(lesson.lesson_id),
     ...rows.map((r) =>
       db
-        .prepare("INSERT INTO feedback (lesson_id, item_id, language, topic, correct, correction, explanation, score) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(lesson.lesson_id, r.item_id, r.language, r.topic, r.correct, r.correction ?? "", r.explanation ?? "", r.score)
+        .prepare("INSERT INTO feedback (lesson_id, item_id, language, topic, correct, correction, explanation, score, skill) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(lesson.lesson_id, r.item_id, r.language, r.topic, r.correct, r.correction ?? "", r.explanation ?? "", r.score, r.skill ?? null)
     ),
     db
       .prepare("UPDATE lessons SET status = 'graded', overall_comment = ?, graded_at = ? WHERE id = ?")
@@ -272,10 +278,25 @@ export function computeStreak(days: string[], today: string): Progress["streak"]
 }
 
 export async function getProgress(db: D1Database, timeZone: string): Promise<Progress> {
-  const [stats, submitted] = (await db.batch([
+  const [stats, submitted, content, answers, feedback] = (await db.batch([
     db.prepare("SELECT * FROM topic_stats ORDER BY language, avg_score"),
     db.prepare("SELECT submitted_at FROM lessons WHERE submitted_at IS NOT NULL"),
-  ])) as [D1Result<TopicStat>, D1Result<{ submitted_at: string }>];
+    db.prepare("SELECT id, submitted_at, content_json FROM lessons WHERE status = 'graded'"),
+    db.prepare("SELECT a.lesson_id, a.item_id, a.value FROM answers a JOIN lessons l ON l.id = a.lesson_id WHERE l.status = 'graded'"),
+    db.prepare("SELECT lesson_id, item_id, score, skill, correction FROM feedback"),
+  ])) as [
+    D1Result<TopicStat>,
+    D1Result<{ submitted_at: string }>,
+    D1Result<{ id: string; submitted_at: string; content_json: string }>,
+    D1Result<{ lesson_id: string; item_id: string; value: string }>,
+    D1Result<{ lesson_id: string; item_id: string; score: number; skill: Skill | null; correction: string }>,
+  ];
+  // Levels are worked out on read, so lessons graded before skills existed count too.
+  const graded = new Map<string, GradedLesson>(
+    content.results.map((r) => [r.id, { lesson: JSON.parse(r.content_json), submitted_at: r.submitted_at, answers: new Map(), feedback: new Map() }])
+  );
+  for (const a of answers.results) graded.get(a.lesson_id)?.answers.set(a.item_id, a.value);
+  for (const f of feedback.results) graded.get(f.lesson_id)?.feedback.set(f.item_id, f);
   const topics = stats.results.map((t) => ({ ...t, avg_score: round(t.avg_score), last_score: round(t.last_score) }));
   const day = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
   const toDay = (date: Date) => {
@@ -283,6 +304,7 @@ export async function getProgress(db: D1Database, timeZone: string): Promise<Pro
     return `${part.year}-${part.month}-${part.day}`;
   };
   return {
+    skills: computeSkills([...graded.values()], normalizeTopic),
     topics,
     weak_topics: topics.filter((t) => Math.min(t.avg_score, t.last_score) < WEAK_BELOW).sort((a, b) => a.last_score - b.last_score),
     streak: computeStreak(submitted.results.map((r) => toDay(new Date(r.submitted_at))), toDay(new Date())),

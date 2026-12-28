@@ -65,7 +65,7 @@ To change it, run `npx wrangler secret put OWNER_PASSWORD`. That signs every bro
 | `get_lesson(lesson_id)` | Full content, and feedback once graded |
 | `get_answers(lesson_id)` | Prompts, expected answers and the learner's answers |
 | `submit_feedback(lesson_id, overall_comment, items)` | Grades the lesson and updates topic statistics |
-| `get_progress()` | Topic statistics, weak topics, streak |
+| `get_progress()` | Skill levels, topic statistics, weak topics, streak |
 
 The lesson format is defined, with descriptions, in [`src/shared/lesson.ts`](src/shared/lesson.ts). [`seed/sample-lesson.json`](seed/sample-lesson.json) is a full example.
 
@@ -75,6 +75,9 @@ Details worth knowing:
 - `expected` never reaches the browser until the lesson is graded.
 - Scores run from 0 to 1. A missing score defaults to 1, 0.5 or 0 for `yes`, `partial` or `no`.
 - Skipped items count as wrong. Grading a lesson again replaces the earlier feedback and is not counted twice.
+- Polish vocab, examples and dialogue lines can carry `pronunciation` in Ukrainian letters (pociąg → почьонґ). The rules are `PRONUNCIATION_GUIDE` in `src/shared/lesson.ts`; the key shown in the app is `src/client/PronunciationKey.tsx`. Keep the two in step.
+- Skill levels run in 12 steps from A1.1 to C2.2. They are worked out on read in [`src/worker/skills.ts`](src/worker/skills.ts) from the scores and each section's `level`: all right on B1 exercises shows B1.2, all wrong shows A2.1. Recent lessons weigh more.
+- An item's skill follows from its exercise type; `submit_feedback` can override it with `skill`. Polish spelling is also measured by comparing answers with the corrections.
 - A topic is weak when its average or latest score is under 75%.
 
 ## Develop
